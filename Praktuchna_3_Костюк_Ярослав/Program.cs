@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
-using ConsoleApp1;
 
 namespace Praktuchna_3
 {
@@ -9,167 +7,137 @@ namespace Praktuchna_3
     {
         static void Main(string[] args)
         {
-            Console.OutputEncoding = Encoding.UTF8;
-            StudentGroup group = new StudentGroup();
+            StudentGroup myGroup = new StudentGroup();
+            myGroup.Specialty = "Інженерія програмного забезпечення";
+
+            TextProcessor textProcessor = new TextProcessor();
+            AdvancedLogger logger = new AdvancedLogger();
+
             bool isRunning = true;
+            logger.Log("Info", "Програму запущено.");
 
             while (isRunning)
             {
-                Console.WriteLine("\n=== РОЗШИРЕНЕ МЕНЮ СИСТЕМИ (16x16 Порти) ===");
+                Console.WriteLine("\n=== Розширене меню управління групою ===");
                 Console.WriteLine("1. Додати студента");
-                Console.WriteLine("2. Видалити студента");
-                Console.WriteLine("3. Вивести студентів (оцінки лабораторних)");
-                Console.WriteLine("4. Відкрити порт");
-                Console.WriteLine("5. Закрити порт");
-                Console.WriteLine("6. Записати дані в порт");
-                Console.WriteLine("7. Прочитати дані з порту");
-                Console.WriteLine("8. Вивести повний стан матриці портів");
-                Console.WriteLine("9. Прив'язати студента до порту");
-                Console.WriteLine("10. Симулювати лабораторну роботу");
-                Console.WriteLine("11. Переглянути лог операцій (StringBuilder)");
-                Console.WriteLine("12. Вийти з програми");
-                Console.Write("Оберіть дію (1-12): ");
+                Console.WriteLine("2. Вивести всіх студентів");
+                Console.WriteLine("--- РОБОТА З ТЕКСТОМ ---");
+                Console.WriteLine("10. Пошук за фрагментом ПІБ");
+                Console.WriteLine("11. Згенерувати повний звіт групи");
+                Console.WriteLine("14. Експорт групи у CSV");
+                Console.WriteLine("15. Імпорт студентів з текстового блоку");
+                Console.WriteLine("16. Переглянути логи системи");
+                Console.WriteLine("17. Порівняти продуктивність string vs StringBuilder");
+                Console.WriteLine("18. Обробка тексту (реверс, підрахунок)");
+                Console.WriteLine("19. Редактор нотаток студента (Undo/Redo)");
+                Console.WriteLine("0. Вийти");
+                Console.Write("Оберіть дію: ");
 
                 string choice = Console.ReadLine();
-                Console.WriteLine();
 
                 switch (choice)
                 {
                     case "1":
-                        Console.Write("Введіть ім'я студента: ");
+                        Console.Write("Введіть ПІБ студента (3 слова): ");
                         string name = Console.ReadLine();
-                        Student newStudent = new Student()
-                        {
-                            FullName = name,
-                            Specialty = "К-320"
-                        };
-                        group.AddStudent(newStudent);
-                        Console.WriteLine("Студента додано.");
+                        Student newStudent = new Student() { FullName = name, Specialty = myGroup.Specialty };
+                        myGroup.AddStudent(newStudent);
+                        logger.Log("Info", "Додано нового студента: " + name);
+                        Console.WriteLine("Студента успішно додано!");
                         break;
+
                     case "2":
-                        Console.Write("Введіть ім'я студента для видалення: ");
-                        string nameToRemove = Console.ReadLine();
-                        Student studentToRemove = group.FindStudentByName(nameToRemove);
-                        if (studentToRemove != null)
-                        {
-                            group.RemoveStudent(studentToRemove);
-                            Console.WriteLine("Студента видалено.");
-                        }
-                        else
-                        {
-                            Console.WriteLine("Студента не знайдено.");
-                        }
+                        Console.WriteLine("--- Список студентів ---");
+                        // Спрощений вивід для прикладу
+                        Console.WriteLine(myGroup.ExportToCsv());
                         break;
-                    case "3":
-                        List<Student> allStudents = group.GetAllStudents();
 
-                        // Використання StringBuilder за вимогами завдання
-                        StringBuilder sb = new StringBuilder();
-                        sb.AppendLine("--- Список студентів ---");
-                        foreach (Student s in allStudents)
-                        {
-                            sb.Append("Студент: ");
-                            sb.Append(s.FullName);
-                            sb.Append(" | Сер. бал лаб: ");
-                            sb.Append(s.GetAverageLabGrade());
-                            sb.Append(" | Порт: ");
-                            if (s.AssignedPortRow != -1)
-                            {
-                                sb.Append("[");
-                                sb.Append(s.AssignedPortRow);
-                                sb.Append(",");
-                                sb.Append(s.AssignedPortCol);
-                                sb.Append("]");
-                            }
-                            else
-                            {
-                                sb.Append("Не призначено");
-                            }
-                            sb.AppendLine();
-                        }
-                        Console.WriteLine(sb.ToString());
-                        break;
-                    case "4":
-                        Console.Write("Рядок порту (0-15): ");
-                        int rOpen = Convert.ToInt32(Console.ReadLine());
-                        Console.Write("Стовпець порту (0-15): ");
-                        int cOpen = Convert.ToInt32(Console.ReadLine());
-                        group.Matrix.OpenPort(rOpen, cOpen);
-                        Console.WriteLine("Команду на відкриття надіслано.");
-                        break;
-                    case "5":
-                        Console.WriteLine("Порт успішно закрито та очищено.");
-                        break;
-                    case "6":
-                        Console.Write("Рядок порту (0-15): ");
-                        int rWrite = Convert.ToInt32(Console.ReadLine());
-                        Console.Write("Стовпець порту (0-15): ");
-                        int cWrite = Convert.ToInt32(Console.ReadLine());
-                        Console.Write("Введіть число (0-255) для запису: ");
-                        byte bWrite = Convert.ToByte(Console.ReadLine());
-                        byte[] dataWrite = new byte[] { bWrite };
-                        group.Matrix.WriteToPort(rWrite, cWrite, dataWrite);
-                        Console.WriteLine("Дані записано в буфер.");
-                        break;
-                    case "7":
-                        Console.Write("Рядок порту (0-15): ");
-                        int rRead = Convert.ToInt32(Console.ReadLine());
-                        Console.Write("Стовпець порту (0-15): ");
-                        int cRead = Convert.ToInt32(Console.ReadLine());
-                        byte[] dataRead = group.Matrix.ReadFromPort(rRead, cRead);
-                        if (dataRead.Length > 0)
-                        {
-                            Console.WriteLine("Прочитано перший байт з буфера: " + dataRead[0]);
-                        }
-                        break;
-                    case "8":
-                        group.Matrix.ScanMatrix();
-                        break;
-                    case "9":
-                        Console.Write("Введіть ім'я студента: ");
-                        string sName = Console.ReadLine();
-                        Student sAssign = group.FindStudentByName(sName);
-                        if (sAssign != null)
-                        {
-                            Console.Write("Рядок порту (0-15): ");
-                            int pRow = Convert.ToInt32(Console.ReadLine());
-                            Console.Write("Стовпець порту (0-15): ");
-                            int pCol = Convert.ToInt32(Console.ReadLine());
-                            group.AssignStudentToPort(sAssign, pRow, pCol);
-                        }
-                        else
-                        {
-                            Console.WriteLine("Студента не знайдено.");
-                        }
-                        break;
                     case "10":
-                        Console.Write("Введіть ім'я студента: ");
-                        string simName = Console.ReadLine();
-                        Student simStudent = group.FindStudentByName(simName);
-                        if (simStudent != null)
-                        {
-                            Console.Write("Номер лабораторної (1-10): ");
-                            int labNum = Convert.ToInt32(Console.ReadLine());
-                            Console.Write("Оцінка (0-100): ");
-                            byte labGrade = Convert.ToByte(Console.ReadLine());
+                        Console.Write("Введіть фрагмент ПІБ для пошуку: ");
+                        string fragment = Console.ReadLine();
+                        Console.WriteLine(myGroup.SearchByNameFragment(fragment));
+                        logger.Log("Info", "Виконано пошук за фрагментом: " + fragment);
+                        break;
 
-                            byte[] labData = new byte[] { labGrade };
-                            group.SimulateLabWork(simStudent, labNum, labGrade, labData);
+                    case "11":
+                        Console.WriteLine(textProcessor.BuildGroupReport(myGroup));
+                        logger.Log("Info", "Згенеровано звіт групи.");
+                        break;
+
+                    case "14":
+                        Console.WriteLine("--- Дані CSV ---");
+                        Console.WriteLine(myGroup.ExportToCsv());
+                        logger.Log("Info", "Виконано експорт у CSV.");
+                        break;
+
+                    case "15":
+                        Console.WriteLine("Введіть дані студентів (Формат: ПІБ,Спеціальність). Після завершення натисніть Enter двічі:");
+                        string rawText = Console.ReadLine();
+                        myGroup.ImportStudentsFromText(rawText);
+                        Console.WriteLine("Імпорт завершено.");
+                        logger.Log("Info", "Виконано імпорт з тексту.");
+                        break;
+
+                    case "16":
+                        Console.WriteLine("--- Останні логи ---");
+                        Console.WriteLine(logger.GetLast(10));
+                        break;
+
+                    case "17":
+                        Console.WriteLine(textProcessor.ComparePerformance(10000));
+                        logger.Log("Info", "Запущено тест продуктивності.");
+                        break;
+
+                    case "18":
+                        Console.Write("Введіть текст для обробки: ");
+                        string text = Console.ReadLine();
+                        Console.WriteLine("Реверс: " + textProcessor.Reverse(text));
+                        Console.WriteLine("Кількість слів: " + textProcessor.CountWords(text));
+                        break;
+
+                    case "19":
+                        // Індивідуальний варіант 1: Undo/Redo
+                        Console.Write("Введіть точне ПІБ студента для редагування нотаток: ");
+                        string studentName = Console.ReadLine();
+
+                        // Спрощений пошук для switch
+                        Student foundStudent = null;
+                        foreach (var s in myGroup._students) 
+                        {
+                            if (s.FullName == studentName) foundStudent = s;
+                        }
+
+                        if (foundStudent != null)
+                        {
+                            Console.WriteLine($"Поточна нотатка: {foundStudent.CurrentNote}");
+                            Console.WriteLine("1 - Додати текст, 2 - Скасувати (Undo), 3 - Повернути (Redo)");
+                            string noteAction = Console.ReadLine();
+
+                            if (noteAction == "1")
+                            {
+                                Console.Write("Введіть текст: ");
+                                foundStudent.AddNote(Console.ReadLine());
+                            }
+                            else if (noteAction == "2") foundStudent.UndoNote();
+                            else if (noteAction == "3") foundStudent.RedoNote();
+
+                            logger.Log("Info", $"Змінено нотатку студента {studentName}");
                         }
                         else
                         {
                             Console.WriteLine("Студента не знайдено.");
                         }
                         break;
-                    case "11":
-                        Console.WriteLine(group.Logger.GetFullLog());
-                        break;
-                    case "12":
+
+                    case "0":
                         isRunning = false;
-                        Console.WriteLine("Роботу завершено. Успіхів!");
+                        logger.Log("Info", "Програму завершено.");
+                        // Зберігаємо логи перед виходом
+                        logger.SaveToFile("system_logs.txt");
                         break;
+
                     default:
-                        Console.WriteLine("Невідома команда. Спробуйте ще раз.");
+                        Console.WriteLine("Невідома команда.");
                         break;
                 }
             }

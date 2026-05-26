@@ -15,7 +15,7 @@ namespace Praktuchna_3
         public string Specialty { get; set; }
         public int CourseNumber { get; set; }
 
-        private List<Student> _students;
+        public List<Student> _students;
 
         public StudentGroup()
         {
