@@ -17,157 +17,110 @@ namespace Praktuchna_3
     public class Student
     {
         private string _fullName;
-        private string _recordBookNumber;
-        private string _personalEmail;
-        private double _averageGrade;
-        private byte[] _labGrades;
 
-        public required string Specialty { get; set; }
-        public string Notes { get; set; }
-        public DateTime EnrollmentDate { get; init; }
-        public DateTime DateOfBirth { get; set; }
-        public StudentStatus Status { get; set; }
-        public int AssignedPortRow { get; set; } = -1;
-        public int AssignedPortCol { get; set; } = -1;
+        // Стек для збереження станів нотатки 
+        private Stack<string> _undoStack = new Stack<string>();
+        private Stack<string> _redoStack = new Stack<string>();
+
+        public string CurrentNote { get; private set; } = "";
 
         public string FullName
         {
             get { return _fullName; }
             set
             {
-                if (string.IsNullOrWhiteSpace(value) || value.Length < 5)
+                string[] parts = value.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 3)
                 {
-                    throw new ArgumentException("ПІБ не може бути порожнім і має містити мінімум 5 символів.");
+                    _fullName = value;
                 }
-                _fullName = value;
-            }
-        }
-
-        public string RecordBookNumber
-        {
-            get { return _recordBookNumber; }
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value) || value.Length != 8)
+                else
                 {
-                    throw new ArgumentException("Номер залікової книжки має містити рівно 8 символів.");
+                    _fullName = value; 
+                    Console.WriteLine("Помилка: ПІБ має містити щонайменше три слова (Прізвище, Ім'я, По батькові).");
                 }
-                _recordBookNumber = value;
             }
         }
 
-        public string PersonalEmail
-        {
-            get { return _personalEmail; }
-            set
-            {
-                if (!value.Contains("@") || !value.Contains("."))
-                {
-                    throw new ArgumentException("Невірний формат email.");
-                }
-                _personalEmail = value;
-            }
-        }
-
-        public double AverageGrade
-        {
-            get { return _averageGrade; }
-            private set { _averageGrade = Math.Round(value, 2); }
-        }
-
-        public int Age
-        {
-            get
-            {
-                int age = DateTime.Now.Year - DateOfBirth.Year;
-                if (DateTime.Now.DayOfYear < DateOfBirth.DayOfYear)
-                {
-                    age--;
-                }
-                return age;
-            }
-        }
-
-        public GradeJournal Journal { get; set; }
-
-        public Student()
-        {
-            Journal = new GradeJournal();
-            _labGrades = new byte[10]; 
-        }
-
-
-        public void ShowDetailedInfo()
-        {
-            Console.WriteLine($"Студент: {FullName}");
-            Console.WriteLine($"Вік: {Age}, Залікова: {RecordBookNumber}");
-            Console.WriteLine($"Середній бал: {AverageGrade}, Статус: {Status}");
-            Console.WriteLine($"Дата зарахування: {EnrollmentDate.ToShortDateString()}");
-        }
-
-        public void UpdateAverageGrade(double newGrade)
-        {
-            if (newGrade >= 0 && newGrade <= 100)
-            {
-                AverageGrade = newGrade;
-            }
-        }
-
-        public bool IsExcellent()
-        {
-            return AverageGrade >= 90;
-        }
-
-        public bool IsFailing()
-        {
-            return AverageGrade < 60;
-        }
-
-        public int GetYearsToGraduation()
-        {
-            int yearsStudied = DateTime.Now.Year - EnrollmentDate.Year;
-            int yearsLeft = 4 - yearsStudied;
-            if (yearsLeft < 0)
-            {
-                return 0;
-            }
-            return yearsLeft;
-        }
-        public void AddLabGrade(int labNumber, byte grade)
-        {
-           
-            if (labNumber >= 1 && labNumber <= 10)
-            {
-                
-                _labGrades[labNumber - 1] = grade;
-            }
-            else
-            {
-                Console.WriteLine("Помилка: Номер лабораторної роботи має бути від 1 до 10.");
-            }
-        }
+        public required string Specialty { get; set; }
+        public byte[] LabGrades { get; set; } = new byte[10];
+        public int AssignedPortRow { get; set; } = -1;
+        public int AssignedPortCol { get; set; } = -1;
 
         public double GetAverageLabGrade()
         {
-            double sum = 0;
-            int completedLabsCount = 0;
-
-            
-            for (int i = 0; i < _labGrades.Length; i++)
+            int sum = 0;
+            for (int i = 0; i < LabGrades.Length; i++)
             {
-                if (_labGrades[i] > 0)
-                {
-                    sum += _labGrades[i];
-                    completedLabsCount++;
-                }
+                sum += LabGrades[i];
             }
+            return (double)sum / LabGrades.Length;
+        }
 
-            if (completedLabsCount == 0)
+        // Форматоване виведення через StringBuilder
+        public string GetFormattedInfo(bool detailed = false)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("Студент: ");
+            sb.Append(FullName);
+            sb.Append(" | Спеціальність: ");
+            sb.Append(Specialty);
+
+            if (detailed)
             {
-                return 0;
+                sb.AppendLine();
+                sb.Append("  Сер. бал: ");
+                sb.Append(GetAverageLabGrade());
+                sb.AppendLine();
+                sb.Append("  Нотатка: ");
+                sb.Append(CurrentNote);
             }
+            return sb.ToString();
+        }
 
-            return Math.Round(sum / completedLabsCount, 2);
+        // Пошук ключового слова в нотатках
+        public bool ContainsKeyword(string keyword)
+        {
+            if (string.IsNullOrEmpty(CurrentNote))
+            {
+                return false;
+            }
+            // Шукаємо слово, ігноруючи регістр 
+            return CurrentNote.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+        public void AddNote(string text)
+        {
+            _undoStack.Push(CurrentNote); 
+            _redoStack.Clear();
+            CurrentNote += text + " ";
+        }
+
+        public void UndoNote()
+        {
+            if (_undoStack.Count > 0)
+            {
+                _redoStack.Push(CurrentNote); 
+                CurrentNote = _undoStack.Pop(); 
+                Console.WriteLine("Дію скасовано (Undo).");
+            }
+            else
+            {
+                Console.WriteLine("Немає дій для скасування.");
+            }
+        }
+
+        public void RedoNote()
+        {
+            if (_redoStack.Count > 0)
+            {
+                _undoStack.Push(CurrentNote);
+                CurrentNote = _redoStack.Pop(); 
+                Console.WriteLine("Дію повернено (Redo).");
+            }
+            else
+            {
+                Console.WriteLine("Немає дій для повернення.");
+            }
         }
     }
 }
