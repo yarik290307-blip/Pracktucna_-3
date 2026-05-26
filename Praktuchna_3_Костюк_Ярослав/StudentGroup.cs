@@ -168,5 +168,72 @@ namespace Praktuchna_3
         {
             _students.Remove(student);
         }
+        //  Пошук студента за фрагментом імені
+        public string SearchByNameFragment(string fragment)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Результати пошуку для: " + fragment);
+            bool found = false;
+
+            foreach (Student s in _students)
+            {
+                if (s.FullName != null && s.FullName.Contains(fragment))
+                {
+                    sb.AppendLine(s.GetFormattedInfo(false));
+                    found = true;
+                }
+            }
+
+            if (!found)
+            {
+                sb.AppendLine("Студентів з таким фрагментом імені не знайдено.");
+            }
+
+            return sb.ToString();
+        }
+
+        // Експорт групи у формат CSV
+        public string ExportToCsv()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("FullName,Specialty,AverageGrade,PortRow,PortCol");
+
+            foreach (Student s in _students)
+            {
+                sb.Append(s.FullName);
+                sb.Append(",");
+                sb.Append(s.Specialty);
+                sb.Append(",");
+                sb.Append(s.GetAverageLabGrade());
+                sb.Append(",");
+                sb.Append(s.AssignedPortRow);
+                sb.Append(",");
+                sb.Append(s.AssignedPortCol);
+                sb.AppendLine();
+            }
+
+            return sb.ToString();
+        }
+
+        //  Імпорт студентів з текстового блоку 
+        public void ImportStudentsFromText(string rawText)
+        {
+            string[] lines = rawText.Split(new char[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string line in lines)
+            {
+                string[] parts = line.Split(new char[] { ',' });
+
+                if (parts.Length >= 2)
+                {
+                    Student newStudent = new Student()
+                    {
+                        FullName = parts[0].Trim(),
+                        Specialty = parts[1].Trim()
+                    };
+                    AddStudent(newStudent);
+                }
+            }
+        }
     }
 }

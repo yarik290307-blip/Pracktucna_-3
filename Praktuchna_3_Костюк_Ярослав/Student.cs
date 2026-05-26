@@ -18,7 +18,7 @@ namespace Praktuchna_3
     {
         private string _fullName;
 
-        // Стек для збереження станів нотатки 
+        //  Стек для збереження станів нотатки 
         private Stack<string> _undoStack = new Stack<string>();
         private Stack<string> _redoStack = new Stack<string>();
 
@@ -36,28 +36,53 @@ namespace Praktuchna_3
                 }
                 else
                 {
-                    _fullName = value; 
+                    _fullName = value;
                     Console.WriteLine("Помилка: ПІБ має містити щонайменше три слова (Прізвище, Ім'я, По батькові).");
                 }
             }
         }
 
+        public string RecordBookNumber { get; set; }
         public required string Specialty { get; set; }
         public byte[] LabGrades { get; set; } = new byte[10];
         public int AssignedPortRow { get; set; } = -1;
         public int AssignedPortCol { get; set; } = -1;
 
+        public double AverageGrade
+        {
+            get { return GetAverageLabGrade(); }
+        }
+
+        public bool IsExcellent()
+        {
+            return GetAverageLabGrade() >= 90; 
+        }
+
+       
+        public void AddLabGrade(int labIndex, byte grade)
+        {
+            if (labIndex >= 0 && labIndex < LabGrades.Length)
+            {
+                LabGrades[labIndex] = grade;
+            }
+        }
+
         public double GetAverageLabGrade()
         {
             int sum = 0;
+            int count = 0;
             for (int i = 0; i < LabGrades.Length; i++)
             {
-                sum += LabGrades[i];
+                if (LabGrades[i] > 0)
+                {
+                    sum += LabGrades[i];
+                    count++;
+                }
             }
-            return (double)sum / LabGrades.Length;
+            if (count == 0) return 0;
+            return (double)sum / count;
         }
 
-        // Форматоване виведення через StringBuilder
         public string GetFormattedInfo(bool detailed = false)
         {
             StringBuilder sb = new StringBuilder();
@@ -78,19 +103,18 @@ namespace Praktuchna_3
             return sb.ToString();
         }
 
-        // Пошук ключового слова в нотатках
         public bool ContainsKeyword(string keyword)
         {
             if (string.IsNullOrEmpty(CurrentNote))
             {
                 return false;
             }
-            // Шукаємо слово, ігноруючи регістр 
             return CurrentNote.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0;
         }
+
         public void AddNote(string text)
         {
-            _undoStack.Push(CurrentNote); 
+            _undoStack.Push(CurrentNote);
             _redoStack.Clear();
             CurrentNote += text + " ";
         }
@@ -99,8 +123,8 @@ namespace Praktuchna_3
         {
             if (_undoStack.Count > 0)
             {
-                _redoStack.Push(CurrentNote); 
-                CurrentNote = _undoStack.Pop(); 
+                _redoStack.Push(CurrentNote);
+                CurrentNote = _undoStack.Pop();
                 Console.WriteLine("Дію скасовано (Undo).");
             }
             else
@@ -114,7 +138,7 @@ namespace Praktuchna_3
             if (_redoStack.Count > 0)
             {
                 _undoStack.Push(CurrentNote);
-                CurrentNote = _redoStack.Pop(); 
+                CurrentNote = _redoStack.Pop();
                 Console.WriteLine("Дію повернено (Redo).");
             }
             else
